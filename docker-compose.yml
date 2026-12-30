@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    command: bash start.sh
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - ./config.env:/usr/src/app/config.env
+      - /data/downloads:/usr/src/app/downloads
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
