@@ -144,7 +144,7 @@ if len(OWNER_ID) == 0:
     log_error("OWNER_ID variable is missing! Exiting now")
     exit(1)
 else:
-    OWNER_ID = [int(x) for x in OWNER_ID.split()]
+    OWNER_ID = int(OWNER_ID)
 
 TELEGRAM_API = environ.get("TELEGRAM_API", "")
 if len(TELEGRAM_API) == 0:
