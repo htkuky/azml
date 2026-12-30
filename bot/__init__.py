@@ -645,4 +645,343 @@ if len(ANIME_TEMPLATE) == 0:
 <b>Average Score</b>: <code>{avgscore}</code>
 <b>Genres</b>: {genres}
 <b>Hashtag</b>: {hashtag}
-<b>Studios</b>: {st
+<b>Studios</b>: {studios}
+
+<b>Description</b>: <i>{description}</i>"""
+
+MDL_TEMPLATE = environ.get("MDL_TEMPLATE", "")
+if len(MDL_TEMPLATE) == 0:
+    MDL_TEMPLATE = """<b>Title:</b> {title}
+<b>Also Known As:</b> {aka}
+<b>Rating ⭐️:</b> <i>{rating}</i>
+<b>Release Info:</b> {aired_date}
+<b>Genre:</b> {genres}
+<b>MyDramaList URL:</b> {url}
+<b>Language:</b> #Korean
+<b>Country of Origin:</b> {country}
+
+<b>Story Line:</b> {synopsis}
+
+<a href='{url}'>Read More ...</a>"""
+
+TMDB_ACCESS_TOKEN = environ.get("TMDB_ACCESS_TOKEN", "")
+
+AUTO_THUMBNAIL = environ.get("AUTO_THUMBNAIL", "")
+AUTO_THUMBNAIL = AUTO_THUMBNAIL.lower() == "true"
+
+NYAA_PROXY = environ.get("NYAA_PROXY", "")
+NYAA_PROXY = NYAA_PROXY.lower() == "true"
+
+ENABLE_FFMPEG_CMDS = environ.get("ENABLE_FFMPEG_CMDS", "")
+ENABLE_FFMPEG_CMDS = ENABLE_FFMPEG_CMDS.lower() != "false"
+
+FFMPEG_ENCODING = environ.get("FFMPEG_ENCODING", "")
+FFMPEG_ENCODING = FFMPEG_ENCODING.lower() == "true"
+
+config_dict = {
+    "ANIME_TEMPLATE": ANIME_TEMPLATE,
+    "AS_DOCUMENT": AS_DOCUMENT,
+    "AUTHORIZED_CHATS": AUTHORIZED_CHATS,
+    "AUTO_DELETE_MESSAGE_DURATION": AUTO_DELETE_MESSAGE_DURATION,
+    "BASE_URL": BASE_URL,
+    "BASE_URL_PORT": BASE_URL_PORT,
+    "BLACKLIST_USERS": BLACKLIST_USERS,
+    "BOT_TOKEN": BOT_TOKEN,
+    "BOT_MAX_TASKS": BOT_MAX_TASKS,
+    "CAP_FONT": CAP_FONT,
+    "CMD_SUFFIX": CMD_SUFFIX,
+    "DATABASE_URL": DATABASE_URL,
+    "REAL_DEBRID_API": REAL_DEBRID_API,
+    "DEBRID_LINK_API": DEBRID_LINK_API,
+    "FILELION_API": FILELION_API,
+    "DELETE_LINKS": DELETE_LINKS,
+    "DEFAULT_UPLOAD": DEFAULT_UPLOAD,
+    "DOWNLOAD_DIR": DOWNLOAD_DIR,
+    "STORAGE_THRESHOLD": STORAGE_THRESHOLD,
+    "TORRENT_LIMIT": TORRENT_LIMIT,
+    "DIRECT_LIMIT": DIRECT_LIMIT,
+    "YTDLP_LIMIT": YTDLP_LIMIT,
+    "GDRIVE_LIMIT": GDRIVE_LIMIT,
+    "CLONE_LIMIT": CLONE_LIMIT,
+    "MEGA_LIMIT": MEGA_LIMIT,
+    "LEECH_LIMIT": LEECH_LIMIT,
+    "FSUB_IDS": FSUB_IDS,
+    "USER_MAX_TASKS": USER_MAX_TASKS,
+    "USER_TIME_INTERVAL": USER_TIME_INTERVAL,
+    "PLAYLIST_LIMIT": PLAYLIST_LIMIT,
+    "DAILY_TASK_LIMIT": DAILY_TASK_LIMIT,
+    "DAILY_MIRROR_LIMIT": DAILY_MIRROR_LIMIT,
+    "DAILY_LEECH_LIMIT": DAILY_LEECH_LIMIT,
+    "MIRROR_LOG_ID": MIRROR_LOG_ID,
+    "LEECH_LOG_ID": LEECH_LOG_ID,
+    "LINKS_LOG_ID": LINKS_LOG_ID,
+    "EXCEP_CHATS": EXCEP_CHATS,
+    "BOT_PM": BOT_PM,
+    "DISABLE_DRIVE_LINK": DISABLE_DRIVE_LINK,
+    "BOT_THEME": BOT_THEME,
+    "IMAGES": IMAGES,
+    "IMG_SEARCH": IMG_SEARCH,
+    "IMG_PAGE": IMG_PAGE,
+    "IMDB_TEMPLATE": IMDB_TEMPLATE,
+    "AUTHOR_NAME": AUTHOR_NAME,
+    "AUTHOR_URL": AUTHOR_URL,
+    "COVER_IMAGE": COVER_IMAGE,
+    "TITLE_NAME": TITLE_NAME,
+    "TIMEZONE": TIMEZONE,
+    "GD_INFO": GD_INFO,
+    "GDTOT_CRYPT": GDTOT_CRYPT,
+    "JIODRIVE_TOKEN": JIODRIVE_TOKEN,
+    "EQUAL_SPLITS": EQUAL_SPLITS,
+    "EXTENSION_FILTER": EXTENSION_FILTER,
+    "GDRIVE_ID": GDRIVE_ID,
+    "INCOMPLETE_TASK_NOTIFIER": INCOMPLETE_TASK_NOTIFIER,
+    "INDEX_URL": INDEX_URL,
+    "IS_TEAM_DRIVE": IS_TEAM_DRIVE,
+    "LEECH_FILENAME_PREFIX": LEECH_FILENAME_PREFIX,
+    "LEECH_FILENAME_SUFFIX": LEECH_FILENAME_SUFFIX,
+    "LEECH_FILENAME_CAPTION": LEECH_FILENAME_CAPTION,
+    "LEECH_FILENAME_REMNAME": LEECH_FILENAME_REMNAME,
+    "MIRROR_FILENAME_PREFIX": MIRROR_FILENAME_PREFIX,
+    "MIRROR_FILENAME_SUFFIX": MIRROR_FILENAME_SUFFIX,
+    "MIRROR_FILENAME_REMNAME": MIRROR_FILENAME_REMNAME,
+    "LEECH_SPLIT_SIZE": LEECH_SPLIT_SIZE,
+    "LOGIN_PASS": LOGIN_PASS,
+    "TOKEN_TIMEOUT": TOKEN_TIMEOUT,
+    "SHORTENER": SHORTENER,
+    "SHORTENER_API": SHORTENER_API,
+    "SHORTENER_ENABLED": SHORTENER_ENABLED,
+    "TOKEN_IN_PM": TOKEN_IN_PM,
+    "MDL_TEMPLATE": MDL_TEMPLATE,
+    "MEDIA_GROUP": MEDIA_GROUP,
+    "MEGA_EMAIL": MEGA_EMAIL,
+    "MEGA_PASSWORD": MEGA_PASSWORD,
+    "METADATA": METADATA,
+    "OWNER_ID": OWNER_ID,
+    "QUEUE_ALL": QUEUE_ALL,
+    "QUEUE_DOWNLOAD": QUEUE_DOWNLOAD,
+    "QUEUE_UPLOAD": QUEUE_UPLOAD,
+    "RCLONE_FLAGS": RCLONE_FLAGS,
+    "RCLONE_PATH": RCLONE_PATH,
+    "RCLONE_SERVE_URL": RCLONE_SERVE_URL,
+    "RCLONE_SERVE_USER": RCLONE_SERVE_USER,
+    "RCLONE_SERVE_PASS": RCLONE_SERVE_PASS,
+    "RCLONE_SERVE_PORT": RCLONE_SERVE_PORT,
+    "RSS_CHAT": RSS_CHAT,
+    "RSS_DELAY": RSS_DELAY,
+    "SAVE_MSG": SAVE_MSG,
+    "SAFE_MODE": SAFE_MODE,
+    "SEARCH_API_LINK": SEARCH_API_LINK,
+    "SEARCH_LIMIT": SEARCH_LIMIT,
+    "SEARCH_PLUGINS": SEARCH_PLUGINS,
+    "SET_COMMANDS": SET_COMMANDS,
+    "SHOW_MEDIAINFO": SHOW_MEDIAINFO,
+    "SCREENSHOTS_MODE": SCREENSHOTS_MODE,
+    "CLEAN_LOG_MSG": CLEAN_LOG_MSG,
+    "SHOW_EXTRA_CMDS": SHOW_EXTRA_CMDS,
+    "SOURCE_LINK": SOURCE_LINK,
+    "STATUS_LIMIT": STATUS_LIMIT,
+    "STATUS_UPDATE_INTERVAL": STATUS_UPDATE_INTERVAL,
+    "STOP_DUPLICATE": STOP_DUPLICATE,
+    "SUDO_USERS": SUDO_USERS,
+    "TELEGRAM_API": TELEGRAM_API,
+    "TELEGRAM_HASH": TELEGRAM_HASH,
+    "TORRENT_TIMEOUT": TORRENT_TIMEOUT,
+    "UPSTREAM_REPO": UPSTREAM_REPO,
+    "UPSTREAM_BRANCH": UPSTREAM_BRANCH,
+    "UPGRADE_PACKAGES": UPGRADE_PACKAGES,
+    "USER_SESSION_STRING": USER_SESSION_STRING,
+    "USER_TD_MODE": USER_TD_MODE,
+    "USER_TD_SA": USER_TD_SA,
+    "USE_SERVICE_ACCOUNTS": USE_SERVICE_ACCOUNTS,
+    "WEB_PINCODE": WEB_PINCODE,
+    "YT_DLP_OPTIONS": YT_DLP_OPTIONS,
+    "DDL_API": DDL_API,
+    "THUNDER_API": THUNDER_API,
+    "TMDB_ACCESS_TOKEN": TMDB_ACCESS_TOKEN,
+    "AUTO_THUMBNAIL": AUTO_THUMBNAIL,
+    "NYAA_PROXY": NYAA_PROXY,
+    "ENABLE_FFMPEG_CMDS": ENABLE_FFMPEG_CMDS,
+    "FFMPEG_ENCODING": FFMPEG_ENCODING,
+}
+
+if GDRIVE_ID:
+    list_drives_dict["Main"] = {"drive_id": GDRIVE_ID, "index_link": INDEX_URL}
+    categories_dict["Root"] = {"drive_id": GDRIVE_ID, "index_link": INDEX_URL}
+
+if ospath.exists("list_drives.txt"):
+    with open("list_drives.txt", "r+") as f:
+        lines = f.readlines()
+        for line in lines:
+            sep = 2 if line.strip().split()[-1].startswith("http") else 1
+            temp = line.strip().rsplit(maxsplit=sep)
+            name = "Main Custom" if temp[0].casefold() == "Main" else temp[0]
+            list_drives_dict[name] = {
+                "drive_id": temp[1],
+                "index_link": (temp[2] if sep == 2 else ""),
+            }
+
+if ospath.exists("categories.txt"):
+    with open("categories.txt", "r+") as f:
+        lines = f.readlines()
+        for line in lines:
+            sep = 2 if line.strip().split()[-1].startswith("http") else 1
+            temp = line.strip().rsplit(maxsplit=sep)
+            name = "Root Custom" if temp[0].casefold() == "Root" else temp[0]
+            categories_dict[name] = {
+                "drive_id": temp[1],
+                "index_link": (temp[2] if sep == 2 else ""),
+            }
+
+if ospath.exists("buttons.txt"):
+    with open("buttons.txt", "r+") as f:
+        lines = f.readlines()
+        for line in lines:
+            temp = line.strip().rsplit(maxsplit=1)
+            if len(extra_buttons.keys()) >= 20:
+                break
+            elif temp[1].startswith("http"):
+                extra_buttons[temp[0]] = temp[1]
+
+if ospath.exists("shorteners.txt"):
+    with open("shorteners.txt", "r+") as f:
+        lines = f.readlines()
+        for line in lines:
+            temp = line.strip().split()
+            if len(temp) == 2:
+                shorteners_list.append({"domain": temp[0], "api_key": temp[1]})
+
+Popen(
+    f"gunicorn web.wserver:app --bind 0.0.0.0:{BASE_URL_PORT} --worker-class gevent",
+    shell=True,
+)
+
+is_ip_url = bool(re.search(r"https?://(?:\d{1,3}\.){3}\d{1,3}", BASE_URL))
+if not BASE_URL or "trycloudflare.com" in BASE_URL or is_ip_url:
+    cf_url = start_cloudflared_tunnel(BASE_URL_PORT)
+    if cf_url:
+        BASE_URL = cf_url
+        config_dict["BASE_URL"] = cf_url
+        environ["BASE_URL"] = cf_url
+        log_info(f"Cloudflare Tunnel created and set as BASE_URL: {BASE_URL}")
+    else:
+        try:
+            from requests import get as rget
+            vps_ip = rget("https://api.ipify.org", timeout=5).text.strip()
+            port = environ.get("HOST_PORT") or environ.get("PORT") or BASE_URL_PORT
+            BASE_URL = f"http://{vps_ip}:{port}"
+            config_dict["BASE_URL"] = BASE_URL
+            environ["BASE_URL"] = BASE_URL
+            log_info(f"Using Direct IP as BASE_URL: {BASE_URL}")
+        except Exception:
+            pass
+
+srun(["qbittorrent-nox", "-d", f"--profile={getcwd()}"])
+if not ospath.exists(".netrc"):
+    with open(".netrc", "w"):
+        pass
+srun(["chmod", "600", ".netrc"])
+srun(["cp", ".netrc", "/root/.netrc"])
+srun(["chmod", "+x", "aria.sh"])
+srun("./aria.sh", shell=True)
+if ospath.exists("accounts.zip"):
+    if ospath.exists("accounts"):
+        srun(["rm", "-rf", "accounts"])
+    srun(["7z", "x", "-o.", "-aoa", "accounts.zip", "accounts/*.json"])
+    srun(["chmod", "-R", "777", "accounts"])
+    osremove("accounts.zip")
+if not ospath.exists("accounts"):
+    config_dict["USE_SERVICE_ACCOUNTS"] = False
+sleep(0.5)
+
+aria2 = ariaAPI(ariaClient(host="http://localhost", port=6800, secret=""))
+
+
+def get_client():
+    return qbClient(
+        host="localhost",
+        port=8090,
+        VERIFY_WEBUI_CERTIFICATE=False,
+        REQUESTS_ARGS={"timeout": (30, 60)},
+    )
+
+
+def aria2c_init():
+    try:
+        log_info("Initializing Aria2c")
+        link = "https://linuxmint.com/torrents/lmde-5-cinnamon-64bit.iso.torrent"
+        dire = DOWNLOAD_DIR.rstrip("/")
+        aria2.add_uris([link], {"dir": dire})
+        sleep(3)
+        downloads = aria2.get_downloads()
+        sleep(10)
+        aria2.remove(downloads, force=True, files=True, clean=True)
+    except Exception as e:
+        log_error(f"Aria2c initializing error: {e}")
+
+
+Thread(target=aria2c_init).start()
+sleep(1.5)
+
+aria2c_global = [
+    "bt-max-open-files",
+    "download-result",
+    "keep-unfinished-download-result",
+    "log",
+    "log-level",
+    "max-concurrent-downloads",
+    "max-download-result",
+    "max-overall-download-limit",
+    "save-session",
+    "max-overall-upload-limit",
+    "optimize-concurrent-downloads",
+    "save-cookies",
+    "server-stat-of",
+]
+
+if not aria2_options:
+    aria2_options = aria2.client.get_global_option()
+else:
+    a2c_glo = {op: aria2_options[op] for op in aria2c_global if op in aria2_options}
+    aria2.set_global_options(a2c_glo)
+
+qb_client = get_client()
+if not qbit_options:
+    qbit_options = dict(qb_client.app_preferences())
+    del qbit_options["listen_port"]
+    for k in list(qbit_options.keys()):
+        if k.startswith("rss"):
+            del qbit_options[k]
+else:
+    qb_opt = {**qbit_options}
+    for k, v in list(qb_opt.items()):
+        if v in ["", "*"]:
+            del qb_opt[k]
+    qb_client.app_set_preferences(qb_opt)
+
+log_info("Creating client from BOT_TOKEN")
+bot = wztgClient(
+    "bot",
+    TELEGRAM_API,
+    TELEGRAM_HASH,
+    bot_token=BOT_TOKEN,
+    workers=1000,
+    parse_mode=enums.ParseMode.HTML,
+    in_memory=True,
+)
+while True:
+    try:
+        bot.start()
+        break
+    except Exception as e:
+        if "FloodWait" in str(type(e)):
+            wait_time = getattr(e, "value", 1800)
+            log_warning(f"FloodWait encountered: sleeping for {wait_time}s before retrying bot.start()...")
+            from time import sleep as tsleep
+            tsleep(wait_time)
+        else:
+            raise e
+bot_loop = bot.loop
+bot_name = bot.me.username
+scheduler = AsyncIOScheduler(timezone=str(get_localzone()), event_loop=bot_loop)
+
+mega_selections = {}
