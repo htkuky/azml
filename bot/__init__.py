@@ -12,8 +12,6 @@ from threading import Thread
 from time import sleep, time
 from subprocess import Popen, run as srun
 from os import remove as osremove, path as ospath, environ, getcwd
-import re
-from glob import glob
 from aria2p import API as ariaAPI, Client as ariaClient
 from qbittorrentapi import Client as qbClient
 from socket import setdefaulttimeout
@@ -30,7 +28,6 @@ from logging import (
     warning as log_warning,
 )
 from uvloop import install
-from bot.helper.ext_utils.cloudflared import start_cloudflared_tunnel
 
 # from faulthandler import enable as faulthandler_enable
 # faulthandler_enable()
@@ -54,13 +51,6 @@ getLogger("aiohttp").setLevel(ERROR)
 getLogger("httpx").setLevel(ERROR)
 
 LOGGER = getLogger(__name__)
-
-# Cleanup any stale/corrupted session files to avoid sqlite schema conflicts
-for _sess in glob("*.session*"):
-    try:
-        osremove(_sess)
-    except Exception:
-        pass
 
 if ospath.exists("config.env"):
     load_dotenv("config.env", override=False)
@@ -125,11 +115,10 @@ if DATABASE_URL:
         db.settings.deployConfig.replace_one(
             {"_id": bot_id}, current_config, upsert=True
         )
-    if config_dict := db.settings.config.find_one({"_id": bot_id}):
+    elif config_dict := db.settings.config.find_one({"_id": bot_id}):
         del config_dict["_id"]
         for key, value in config_dict.items():
-            if value is not None and str(value).strip() != "":
-                environ[key] = str(value)
+            environ[key] = str(value)
     if pf_dict := db.settings.files.find_one({"_id": bot_id}):
         del pf_dict["_id"]
         for key, value in pf_dict.items():
@@ -155,7 +144,7 @@ if len(OWNER_ID) == 0:
     log_error("OWNER_ID variable is missing! Exiting now")
     exit(1)
 else:
-    OWNER_ID = int(OWNER_ID)
+    OWNER_ID = [int(x) for x in OWNER_ID.split()]
 
 TELEGRAM_API = environ.get("TELEGRAM_API", "")
 if len(TELEGRAM_API) == 0:
@@ -250,8 +239,6 @@ if len(EXCEP_CHATS) == 0:
 def wztgClient(*args, **kwargs):
     if "max_concurrent_transmissions" in signature(tgClient.__init__).parameters:
         kwargs["max_concurrent_transmissions"] = 1000
-    if "in_memory" not in kwargs:
-        kwargs["in_memory"] = True
     return tgClient(*args, **kwargs)
 
 
@@ -268,7 +255,6 @@ if len(USER_SESSION_STRING) != 0:
             session_string=USER_SESSION_STRING,
             parse_mode=enums.ParseMode.HTML,
             no_updates=True,
-            in_memory=True,
         ).start()
         IS_PREMIUM_USER = user.me.is_premium
     except Exception as e:
@@ -300,10 +286,9 @@ DEBRID_LINK_API = environ.get("DEBRID_LINK_API", "")
 if len(DEBRID_LINK_API) == 0:
     DEBRID_LINK_API = ""
 
-DDL_API = environ.get("DDL_API", environ.get("THUNDER_API", ""))
-if len(DDL_API) == 0:
-    DDL_API = ""
-THUNDER_API = DDL_API
+THUNDER_API = environ.get("THUNDER_API", "")
+if len(THUNDER_API) == 0:
+    THUNDER_API = ""
 
 INDEX_URL = environ.get("INDEX_URL", "").rstrip("/")
 if len(INDEX_URL) == 0:
@@ -451,7 +436,7 @@ MEDIA_GROUP = environ.get("MEDIA_GROUP", "")
 MEDIA_GROUP = MEDIA_GROUP.lower() == "true"
 
 BASE_URL_PORT = environ.get("BASE_URL_PORT", environ.get("PORT", ""))
-BASE_URL_PORT = 85 if len(str(BASE_URL_PORT)) == 0 else int(BASE_URL_PORT)
+BASE_URL_PORT = 80 if len(str(BASE_URL_PORT)) == 0 else int(BASE_URL_PORT)
 
 BASE_URL = environ.get("BASE_URL", "").rstrip("/")
 if len(BASE_URL) == 0:
@@ -464,7 +449,7 @@ if len(UPSTREAM_REPO) == 0:
 
 UPSTREAM_BRANCH = environ.get("UPSTREAM_BRANCH", "")
 if len(UPSTREAM_BRANCH) == 0:
-    UPSTREAM_BRANCH = "main"
+    UPSTREAM_BRANCH = "master"
 
 UPGRADE_PACKAGES = environ.get("UPGRADE_PACKAGES", "")
 UPGRADE_PACKAGES = UPGRADE_PACKAGES.lower() == "true"
@@ -548,8 +533,17 @@ IMAGES = (
     .replace("]", "")
     .replace(",", "")
 ).split()
-if IMAGES:
-    STATUS_LIMIT = 2
+STATUS_IMAGES = environ.get("STATUS_IMAGES", "")
+STATUS_IMAGES = (
+    STATUS_IMAGES.replace("'", "")
+    .replace('"', "")
+    .replace("[", "")
+    .replace("]", "")
+    .replace(",", "")
+).split()
+# Photo captions are limited to 1024 characters
+if STATUS_IMAGES:
+    STATUS_LIMIT = min(STATUS_LIMIT, 2)
 
 IMG_SEARCH = environ.get("IMG_SEARCH", "")
 IMG_SEARCH = (
@@ -600,13 +594,6 @@ SHOW_EXTRA_CMDS = SHOW_EXTRA_CMDS.lower() == "true"
 
 TOKEN_TIMEOUT = environ.get("TOKEN_TIMEOUT", "")
 TOKEN_TIMEOUT = int(TOKEN_TIMEOUT) if TOKEN_TIMEOUT.isdigit() else ""
-
-SHORTENER = environ.get("SHORTENER", "")
-SHORTENER_API = environ.get("SHORTENER_API", "")
-SHORTENER_ENABLED = environ.get("SHORTENER_ENABLED", "")
-SHORTENER_ENABLED = SHORTENER_ENABLED.lower() != "false"
-TOKEN_IN_PM = environ.get("TOKEN_IN_PM", "")
-TOKEN_IN_PM = TOKEN_IN_PM.lower() != "false"
 
 LOGIN_PASS = environ.get("LOGIN_PASS", "")
 if len(LOGIN_PASS) == 0:
@@ -669,15 +656,6 @@ TMDB_ACCESS_TOKEN = environ.get("TMDB_ACCESS_TOKEN", "")
 AUTO_THUMBNAIL = environ.get("AUTO_THUMBNAIL", "")
 AUTO_THUMBNAIL = AUTO_THUMBNAIL.lower() == "true"
 
-NYAA_PROXY = environ.get("NYAA_PROXY", "")
-NYAA_PROXY = NYAA_PROXY.lower() == "true"
-
-ENABLE_FFMPEG_CMDS = environ.get("ENABLE_FFMPEG_CMDS", "")
-ENABLE_FFMPEG_CMDS = ENABLE_FFMPEG_CMDS.lower() != "false"
-
-FFMPEG_ENCODING = environ.get("FFMPEG_ENCODING", "")
-FFMPEG_ENCODING = FFMPEG_ENCODING.lower() == "true"
-
 config_dict = {
     "ANIME_TEMPLATE": ANIME_TEMPLATE,
     "AS_DOCUMENT": AS_DOCUMENT,
@@ -720,6 +698,7 @@ config_dict = {
     "DISABLE_DRIVE_LINK": DISABLE_DRIVE_LINK,
     "BOT_THEME": BOT_THEME,
     "IMAGES": IMAGES,
+    "STATUS_IMAGES": STATUS_IMAGES,
     "IMG_SEARCH": IMG_SEARCH,
     "IMG_PAGE": IMG_PAGE,
     "IMDB_TEMPLATE": IMDB_TEMPLATE,
@@ -747,10 +726,6 @@ config_dict = {
     "LEECH_SPLIT_SIZE": LEECH_SPLIT_SIZE,
     "LOGIN_PASS": LOGIN_PASS,
     "TOKEN_TIMEOUT": TOKEN_TIMEOUT,
-    "SHORTENER": SHORTENER,
-    "SHORTENER_API": SHORTENER_API,
-    "SHORTENER_ENABLED": SHORTENER_ENABLED,
-    "TOKEN_IN_PM": TOKEN_IN_PM,
     "MDL_TEMPLATE": MDL_TEMPLATE,
     "MEDIA_GROUP": MEDIA_GROUP,
     "MEGA_EMAIL": MEGA_EMAIL,
@@ -795,13 +770,9 @@ config_dict = {
     "USE_SERVICE_ACCOUNTS": USE_SERVICE_ACCOUNTS,
     "WEB_PINCODE": WEB_PINCODE,
     "YT_DLP_OPTIONS": YT_DLP_OPTIONS,
-    "DDL_API": DDL_API,
     "THUNDER_API": THUNDER_API,
     "TMDB_ACCESS_TOKEN": TMDB_ACCESS_TOKEN,
     "AUTO_THUMBNAIL": AUTO_THUMBNAIL,
-    "NYAA_PROXY": NYAA_PROXY,
-    "ENABLE_FFMPEG_CMDS": ENABLE_FFMPEG_CMDS,
-    "FFMPEG_ENCODING": FFMPEG_ENCODING,
 }
 
 if GDRIVE_ID:
@@ -850,30 +821,11 @@ if ospath.exists("shorteners.txt"):
             if len(temp) == 2:
                 shorteners_list.append({"domain": temp[0], "api_key": temp[1]})
 
-Popen(
-    f"gunicorn web.wserver:app --bind 0.0.0.0:{BASE_URL_PORT} --worker-class gevent",
-    shell=True,
-)
-
-is_ip_url = bool(re.search(r"https?://(?:\d{1,3}\.){3}\d{1,3}", BASE_URL))
-if not BASE_URL or "trycloudflare.com" in BASE_URL or is_ip_url:
-    cf_url = start_cloudflared_tunnel(BASE_URL_PORT)
-    if cf_url:
-        BASE_URL = cf_url
-        config_dict["BASE_URL"] = cf_url
-        environ["BASE_URL"] = cf_url
-        log_info(f"Cloudflare Tunnel created and set as BASE_URL: {BASE_URL}")
-    else:
-        try:
-            from requests import get as rget
-            vps_ip = rget("https://api.ipify.org", timeout=5).text.strip()
-            port = environ.get("HOST_PORT") or environ.get("PORT") or BASE_URL_PORT
-            BASE_URL = f"http://{vps_ip}:{port}"
-            config_dict["BASE_URL"] = BASE_URL
-            environ["BASE_URL"] = BASE_URL
-            log_info(f"Using Direct IP as BASE_URL: {BASE_URL}")
-        except Exception:
-            pass
+if BASE_URL:
+    Popen(
+        f"gunicorn web.wserver:app --bind 0.0.0.0:{BASE_URL_PORT} --worker-class gevent",
+        shell=True,
+    )
 
 srun(["qbittorrent-nox", "-d", f"--profile={getcwd()}"])
 if not ospath.exists(".netrc"):
@@ -966,20 +918,7 @@ bot = wztgClient(
     bot_token=BOT_TOKEN,
     workers=1000,
     parse_mode=enums.ParseMode.HTML,
-    in_memory=True,
-)
-while True:
-    try:
-        bot.start()
-        break
-    except Exception as e:
-        if "FloodWait" in str(type(e)):
-            wait_time = getattr(e, "value", 1800)
-            log_warning(f"FloodWait encountered: sleeping for {wait_time}s before retrying bot.start()...")
-            from time import sleep as tsleep
-            tsleep(wait_time)
-        else:
-            raise e
+).start()
 bot_loop = bot.loop
 bot_name = bot.me.username
 scheduler = AsyncIOScheduler(timezone=str(get_localzone()), event_loop=bot_loop)
